@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B.Tech 1st Year — Academic Timetable & Lab Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================
+       1. CSS VARIABLES & THEMING
+    ======================================== */
+    :root {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at top right, #e0e7ff, #f1f5f9 45%);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+
+      /* Subject Colors */
+      --math-bg: #eef2ff; --math-tx: #3730a3; --math-bd: #c7d2fe;
+      --phy-bg: #ecfeff;  --phy-tx: #155e75;  --phy-bd: #a5f3fc;
+      --ee-bg: #fff7ed;   --ee-tx: #9a3412;   --ee-bd: #fed7aa;
+      --cs-bg: #f0fdf4;   --cs-tx: #166534;   --cs-bd: #bbf7d0;
+      --uhv-bg: #fdf4ff;  --uhv-tx: #86198f;  --uhv-bd: #f5d0fe;
+      --env-bg: #f7fee7;  --env-tx: #3f6212;  --env-bd: #d9f99d;
+      --lab-bg: #fef2f2;  --lab-tx: #991b1b;  --lab-bd: #fecaca;
+      --sem-bg: #f5f3ff;  --sem-tx: #5b21b6;  --sem-bd: #ddd6fe;
+      --spt-bg: #fefce8;  --spt-tx: #854d0e;  --spt-bd: #fef08a;
+    }
+
+    /* Dark Mode Overrides via Pure CSS Checkbox */
+    body:has(#theme-toggle:checked) {
+      --bg: #0b1120;
+      --bg-gradient: radial-gradient(circle at top right, #1e1b4b, #0b1120 50%);
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.15);
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+
+      --math-bg: rgba(99, 102, 241, 0.18); --math-tx: #c7d2fe; --math-bd: rgba(99, 102, 241, 0.4);
+      --phy-bg: rgba(6, 182, 212, 0.16);   --phy-tx: #a5f3fc;  --phy-bd: rgba(6, 182, 212, 0.4);
+      --ee-bg: rgba(249, 115, 22, 0.16);   --ee-tx: #fed7aa;   --ee-bd: rgba(249, 115, 22, 0.4);
+      --cs-bg: rgba(34, 197, 94, 0.16);    --cs-tx: #bbf7d0;   --cs-bd: rgba(34, 197, 94, 0.4);
+      --uhv-bg: rgba(217, 70, 239, 0.16);  --uhv-tx: #f5d0fe;  --uhv-bd: rgba(217, 70, 239, 0.4);
+      --env-bg: rgba(132, 204, 22, 0.16);  --env-tx: #d9f99d;  --env-bd: rgba(132, 204, 22, 0.4);
+      --lab-bg: rgba(239, 68, 68, 0.18);   --lab-tx: #fecaca;  --lab-bd: rgba(239, 68, 68, 0.45);
+      --sem-bg: rgba(139, 92, 246, 0.18);  --sem-tx: #ddd6fe;  --sem-bd: rgba(139, 92, 246, 0.4);
+      --spt-bg: rgba(234, 179, 8, 0.16);   --spt-tx: #fef08a;  --spt-bd: rgba(234, 179, 8, 0.4);
+    }
+
+    /* ========================================
+       2. RESET & BASE STYLES
+    ======================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-gradient);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ========================================
+       3. HEADER & THEME SWITCH
+    ======================================== */
+    .site-header {
+      padding: 36px 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+      margin-bottom: 28px;
+    }
+
+    .header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .site-header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .switch-track {
+      width: 48px;
+      height: 26px;
+      background: var(--border);
+      border-radius: 99px;
+      position: relative;
+      transition: background 0.3s ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #theme-toggle:checked ~ .page-shell .switch-track {
+      background: var(--primary);
+    }
+
+    #theme-toggle:checked ~ .page-shell .switch-thumb {
+      transform: translateX(22px);
+    }
+
+    .meta-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+    }
+
+    .meta-card span { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .meta-card strong { font-size: 0.95rem; }
+    .meta-card small { color: var(--primary); font-weight: 600; font-size: 0.72rem; }
+
+    /* ========================================
+       4. SUMMARY STATS
+    ======================================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+
+    .stat-card h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .stat-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    /* ========================================
+       5. PANELS
+    ======================================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .panel-sub {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 99px;
+    }
+
+    /* ========================================
+       6. PURE CSS FILTER PILLS
+    ======================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-bar input[type="radio"] {
+      display: none;
+    }
+
+    .filter-bar label {
+      padding: 7px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .filter-bar label:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-bar input[type="radio"]:checked + label {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Filter Logic using :has() */
+    .timetable-panel:has(#f-lab:checked) .slot:not(.lab),
+    .timetable-panel:has(#f-math:checked) .slot:not(.math),
+    .timetable-panel:has(#f-phy:checked) .slot:not(.phy),
+    .timetable-panel:has(#f-cs:checked) .slot:not(.cs),
+    .timetable-panel:has(#f-ee:checked) .slot:not(.ee) {
+      opacity: 0.2;
+      filter: grayscale(0.8);
+      transform: scale(0.97);
+    }
+
+    /* ========================================
+       7. TIMETABLE GRID
+    ======================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .timetable {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6px;
+      min-width: 760px;
+      background: var(--surface-alt);
+      padding: 6px;
+    }
+
+    .timetable th {
+      padding: 12px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .timetable tbody th {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      width: 74px;
+    }
+
+    .slot {
+      padding: 14px 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+      cursor: default;
+    }
+
+    .slot small {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      opacity: 0.85;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .slot:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Subject Themes */
+    .math    { background: var(--math-bg); color: var(--math-tx); border-color: var(--math-bd); }
+    .phy     { background: var(--phy-bg);  color: var(--phy-tx);  border-color: var(--phy-bd); }
+    .ee      { background: var(--ee-bg);   color: var(--ee-tx);   border-color: var(--ee-bd); }
+    .cs      { background: var(--cs-bg);   color: var(--cs-tx);   border-color: var(--cs-bd); }
+    .uhv     { background: var(--uhv-bg);  color: var(--uhv-tx);  border-color: var(--uhv-bd); }
+    .env     { background: var(--env-bg);  color: var(--env-tx);  border-color: var(--env-bd); }
+    .lab     { background: var(--lab-bg);  color: var(--lab-tx);  border-color: var(--lab-bd); }
+    .seminar { background: var(--sem-bg);  color: var(--sem-tx);  border-color: var(--sem-bd); }
+    .sport   { background: var(--spt-bg);  color: var(--spt-tx);  border-color: var(--spt-bd); }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.math    { background: #4f46e5; }
+    .dot.phy     { background: #06b6d4; }
+    .dot.ee      { background: #f97316; }
+    .dot.cs      { background: #22c55e; }
+    .dot.uhv     { background: #d946ef; }
+    .dot.env     { background: #84cc16; }
+    .dot.lab     { background: #ef4444; }
+    .dot.seminar { background: #8b5cf6; }
+    .dot.sport   { background: #eab308; }
+
+    /* ========================================
+       8. INTERACTIVE CHECKLIST
+    ======================================== */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .checklist label:hover {
+      border-color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: opacity 0.2s ease;
+    }
+
+    .status-tag::before {
+      content: "Pending";
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #fef3c7;
+      color: #b45309;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .checklist input:checked ~ .task-text {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .checklist input:checked ~ .status-tag::before {
+      content: "Done";
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* ========================================
+       9. FOOTER & PRINT STYLES
+    ======================================== */
+    .site-footer {
+      padding: 24px 0 40px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-flex {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    @media print {
+      .theme-switch, .filter-bar, .print-hint { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .panel, .stat-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pure CSS Dark Mode Toggle Input -->
+  <input type="checkbox" id="theme-toggle" class="sr-only" aria-label="Toggle dark mode" />
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container header-flex">
+        <div>
+          <p class="eyebrow">B.Tech CSE (DS) • Semester I</p>
+          <h1>Academic Timetable &amp; Practical Tracker</h1>
+          <p class="subtitle">ABES Engineering College • Ramanujan Block (RJ-306)</p>
+        </div>
+
+        <div class="header-right">
+          <label for="theme-toggle" class="theme-switch" title="Switch Light/Dark Theme">
+            <span class="sun-icon">Light</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span class="moon-icon">Dark</span>
+          </label>
+
+          <div class="meta-card">
+            <span>Student</span>
+            <strong>Prem kumar</strong>
+            <small>100% HTML5 &amp; CSS3 (No JS)</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Summary Stats -->
+      <section class="summary-grid" aria-label="Course overview">
+        <article class="stat-card">
+          <h2>5</h2>
+          <p>Core Subjects</p>
+        </article>
+        <article class="stat-card">
+          <h2>25</h2>
+          <p>Weekly Slots</p>
+        </article>
+        <article class="stat-card">
+          <h2>3</h2>
+          <p>Weekly Lab Sessions</p>
+        </article>
+        <article class="stat-card">
+          <h2>100%</h2>
+          <p>Pure CSS Interactivity</p>
+        </article>
+      </section>
+
+      <!-- Timetable Panel with Pure CSS Filters -->
+      <section class="panel timetable-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Weekly Class Timetable</h2>
+            <p class="panel-sub">Click any filter pill to highlight specific classes</p>
+          </div>
+          <span class="badge">Hover slots for lift effect</span>
+        </div>
+
+        <!-- Hidden Radio Inputs for Pure CSS Filter -->
+        <div class="filter-bar" role="radiogroup" aria-label="Filter timetable">
+          <input type="radio" name="tt-filter" id="f-all" checked />
+          <label for="f-all">All</label>
+
+          <input type="radio" name="tt-filter" id="f-lab" />
+          <label for="f-lab">Labs</label>
+
+          <input type="radio" name="tt-filter" id="f-math" />
+          <label for="f-math">Maths-I</label>
+
+          <input type="radio" name="tt-filter" id="f-phy" />
+          <label for="f-phy">Electronics</label>
+
+          <input type="radio" name="tt-filter" id="f-cs" />
+          <label for="f-cs">C++</label>
+
+          <input type="radio" name="tt-filter" id="f-ee" />
+          <label for="f-ee">Mechanical</label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="timetable">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>09:00–10:00</th>
+                <th>10:00–11:00</th>
+                <th>11:15–12:15</th>
+                <th>12:15–01:15</th>
+                <th>02:00–04:00</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mon</th>
+                <td class="slot math">Engg. Maths-I</td>
+                <td class="slot phy">Electronics</td>
+                <td class="slot ee">Basic Mechanical Engg.</td>
+                <td class="slot uhv">soft skills</td>
+                <td class="slot lab">communication Lab<br /><small>RJ-306</small></td>
+              </tr>
+              <tr>
+                <th scope="row">Tue</th>
+                <td class="slot cs">C++ Fundamentals</td>
+                <td class="slot math">Engg. Maths-I</td>
+                <td class="slot env">DT</td>
+                <td class="slot phy">Electronics</td>
+                <td class="slot lab">Programming C++ Lab</td>
+              </tr>
+              <tr>
+                <th scope="row">Wed</th>
+                <td class="slot ee">Basic Mechanical Engg.</td>
+                <td class="slot cs">C++ Fundamentals</td>
+                <td class="slot math">Engg. Maths-I</td>
+                <td class="slot env">DT</td>
+                <td class="slot lab">Mechanical Lab<br /><small>RJ-Basement</small></td>
+              </tr>
+              <tr>
+                <th scope="row">Thu</th>
+                <td class="slot phy">Electronics</td>
+                <td class="slot uhv">soft skills</td>
+                <td class="slot cs">C++ Fundamentals</td>
+                <td class="slot math">Engg. Maths-I</td>
+                <td class="slot seminar">Data Science Study Group</td>
+              </tr>
+              <tr>
+                <th scope="row">Fri</th>
+                <td class="slot env">DT</td>
+                <td class="slot ee">Basic Mechanical Engg.</td>
+                <td class="slot phy">Electronics</td>
+                <td class="slot cs">C++ Fundamentals</td>
+                <td class="slot sport">Sports / cricket</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend" aria-label="Color legend">
+          <span><i class="dot math"></i> Maths-I</span>
+          <span><i class="dot phy"></i> Electronics</span>
+          <span><i class="dot ee"></i> Mechanical</span>
+          <span><i class="dot cs"></i> C++</span>
+          <span><i class="dot uhv"></i> soft skills</span>
+          <span><i class="dot env"></i> DT</span>
+          <span><i class="dot lab"></i> Labs</span>
+          <span><i class="dot seminar"></i> Study Group</span>
+          <span><i class="dot sport"></i> Sports</span>
+        </div>
+      </section>
+
+      <!-- Checklist Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Practical &amp; Theory Checklist</h2>
+            <p class="panel-sub">Click any item to toggle between Done and Pending</p>
+          </div>
+          <span class="badge">Pure CSS :checked</span>
+        </div>
+
+        <ul class="checklist">
+          <li>
+            <label>
+              <input type="checkbox" checked />
+              <span class="task-text">Electronics: Semiconductors &amp; k-map notes</span>
+              <span class="status-tag" aria-hidden="true"></span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" checked />
+              <span class="task-text">Engineering Mathematics-I: Matrices &amp; differential equations sheet</span>
+              <span class="status-tag" aria-hidden="true"></span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" />
+              <span class="task-text">Basic Mechanical Engineering: 3D printing notes</span>
+              <span class="status-tag" aria-hidden="true"></span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" />
+              <span class="task-text">Python Data Explorer: Pandas &amp; NumPy cleaning notebook</span>
+              <span class="status-tag" aria-hidden="true"></span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" />
+              <span class="task-text">C++ Fundamentals: Pointers &amp; Dynamic Memory Management notes</span>
+              <span class="status-tag" aria-hidden="true"></span>
+            </label>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-flex">
+        <p>Submitted for 1st-Year Web Fundamentals Practical Evaluation • ABES Engineering College</p>
+        <p class="print-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>P</kbd> to Print / Save as PDF</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
